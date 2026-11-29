@@ -10,50 +10,54 @@ public class ReminderManager {
         this.danhSach = new ArrayList<>();
     }
 
+    // Thêm lời nhắc mới và tự động sắp xếp theo thời gian tăng dần
     public synchronized void themLoiNhac(Reminder reminder) {
         danhSach.add(reminder);
-        danhSach.sort(Comparator.comparing(Reminder::getThoiGian));
+        danhSach.sort(Comparator.comparing(Reminder::getTime));
     }
 
+    // Lấy danh sách các lời nhắc sắp tới (chưa thông báo và thời gian sau hiện tại)
     public synchronized List<Reminder> layDanhSachSapToi() {
         List<Reminder> dsSapToi = new ArrayList<>();
         LocalDateTime now = LocalDateTime.now();
         for (Reminder r : danhSach) {
-            if (!r.isDaThongBao() && r.getThoiGian().isAfter(now)) {
+            if (!r.isNotified() && r.getTime().isAfter(now)) {
                 dsSapToi.add(r);
             }
         }
-        dsSapToi.sort(Comparator.comparing(Reminder::getThoiGian));
+        dsSapToi.sort(Comparator.comparing(Reminder::getTime));
         return dsSapToi;
     }
 
+    // Lấy bản sao toàn bộ danh sách lời nhắc
     public synchronized List<Reminder> layTatCaLoiNhac() {
         return new ArrayList<>(danhSach);
     }
 
-    public synchronized boolean isEmpty() {
-        return danhSach.isEmpty();
-    }
-
-    public synchronized Reminder xoaTheoViTri(int index) {
-        if (index >= 0 && index < danhSach.size()) {
-            return danhSach.remove(index);
+    // Xóa lời nhắc theo ID
+    public synchronized Reminder xoaTheoId(int id) {
+        for (int i = 0; i < danhSach.size(); i++) {
+            if (danhSach.get(i).getId() == id) {
+                return danhSach.remove(i);
+            }
         }
         return null;
     }
 
+    // Xóa tất cả lời nhắc đã hoàn thành / đã thông báo
     public synchronized int xoaTatCaDaHoanThanh() {
         int truocKhiXoa = danhSach.size();
-        danhSach.removeIf(Reminder::isDaThongBao);
+        danhSach.removeIf(Reminder::isNotified);
         return truocKhiXoa - danhSach.size();
     }
 
+    // Kiểm tra và lấy các lời nhắc đến hạn để NotificationThread thông báo
     public synchronized List<Reminder> kiemTraVaLayLoiNhacDenHan() {
         LocalDateTime now = LocalDateTime.now();
         List<Reminder> canBao = new ArrayList<>();
         for (Reminder r : danhSach) {
-            if (!r.isDaThongBao() && !now.isBefore(r.getThoiGian())) {
-                r.setDaThongBao(true);
+            if (!r.isNotified() && !now.isBefore(r.getTime())) {
+                r.setNotified(true);
                 canBao.add(r);
             }
         }
