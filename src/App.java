@@ -1,6 +1,4 @@
-import java.time.DateTimeException;
 import java.time.Duration;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -25,13 +23,16 @@ private static final DateTimeFormatter CLOCK_FORMATTER =
     private final Scanner scanner;
     private int nextId;
 
-    this.reminderManager = new ReminderManager();
-    this.notificationThread = new NotificationThread(reminderManager);
-    this.scanner = new Scanner(System.in);
-    this.nextId = 1;
+    public App()
+    {
+        this.reminderManager = new ReminderManager();
+        this.notificationThread = new NotificationThread(reminderManager);
+        this.scanner = new Scanner(System.in);
+        this.nextId = 1;
+    }
 
     public static void main(String[] args) {
-        App app = new Main();
+        App app = new App();
         app.chayUngDung();
     }
 
